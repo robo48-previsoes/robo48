@@ -1,0 +1,55 @@
+name: Teste com perguntas resolvidas (robo 48)
+
+on:
+  schedule:
+    - cron: "17 4 * * *" # todo dia 01h17 (Brasília): continua o teste de onde parou
+  workflow_dispatch:
+    inputs:
+      n_perguntas:
+        description: "Quantas perguntas"
+        default: "60"
+      data_corte:
+        description: "Data de corte do modelo (AAAA-MM-DD)"
+        default: "2026-08-01"
+      so_jacob:
+        description: "1 = roda so o robo 48 (metade do custo)"
+        default: "0"
+
+jobs:
+  backtest:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: astral-sh/setup-uv@v10.3.0
+        with:
+          version: "0.13.1"
+      - run: uv sync --locked
+      - name: Rodar teste (nao publica nada)
+        run: uv run python backtest.py
+        env:
+          N_PERGUNTAS: ${{ inputs.n_perguntas || '60' }}
+          DATA_CORTE: ${{ inputs.data_corte || '2026-08-01' }}
+          SO_JACOB: ${{ inputs.so_jacob || '0' }}
+          MODELO: ${{ vars.MODELO }}
+          MAX_PERGUNTAS_HOJE: ${{ vars.MAX_PERGUNTAS_HOJE || '15' }}
+          TETO_USD: "30"
+          METACULUS_TOKEN: ${{ secrets.METACULUS_TOKEN }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      - name: Guardar resultado no repositorio
+        run: |
+          git config user.name "robo48"
+          git config user.email "robo48@users.noreply.github.com"
+          git add resultados/
+          git commit -m "Resultado do teste com perguntas resolvidas" || echo "nada novo"
+          git push
+      - uses: actions/upload-artifact@v4
+        with:
+          name: resultados
+          path: resultados/
