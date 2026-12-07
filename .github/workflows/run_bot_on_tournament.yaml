@@ -41,6 +41,9 @@ jobs:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           MODELO: ${{ vars.MODELO }}
+          PESQUISA: ${{ vars.PESQUISA }}
+          PREVISOES: ${{ vars.PREVISOES }}
+          SO_MINIBENCH: ${{ vars.SO_MINIBENCH }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           ASKNEWS_CLIENT_ID: ${{ secrets.ASKNEWS_CLIENT_ID }}
           ASKNEWS_SECRET: ${{ secrets.ASKNEWS_SECRET }}
