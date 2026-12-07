@@ -1,4 +1,5 @@
 import argparse
+import os
 import asyncio
 import logging
 from datetime import datetime, timezone
@@ -710,14 +711,29 @@ if __name__ == "__main__":
     # Configure the bot. The `llms=` block below is commented out to use
     # whichever default models forecasting-tools picks based on your env vars;
     # uncomment and edit to pin specific models.
-    template_bot = FallTemplateBot2026(
+    # Robô nº 48: usa a versão JacobBot (taxa-base + crítico) nas perguntas sim/não.
+    # predictions_per_research_report=2 -> 2 x (previsão + crítico) por pergunta.
+    from jacob_bot import JacobBot
+
+    template_bot = JacobBot(
         research_reports_per_question=1,
-        predictions_per_research_report=5,
+        predictions_per_research_report=2,
         use_research_summary_to_forecast=False,
         publish_reports_to_metaculus=publish_to_metaculus,
         folder_to_save_reports_to=None,
         skip_previously_forecasted_questions=True,
         extra_metadata_in_explanation=True,
+        # Robô nº 48: se a variável MODELO existir, usa esse modelo para tudo.
+        llms=(
+            {
+                "default": GeneralLlm(model=os.environ["MODELO"], temperature=0.3, timeout=180, allowed_tries=3),
+                "summarizer": GeneralLlm(model=os.environ["MODELO"], temperature=0, timeout=120),
+                "parser": GeneralLlm(model=os.environ["MODELO"], temperature=0, timeout=120),
+                "researcher": os.environ.get("PESQUISA", "no_research"),
+            }
+            if os.environ.get("MODELO")
+            else None
+        ),
         # llms={
         #     "default": GeneralLlm(
         #         model="openrouter/openai/gpt-4o",
