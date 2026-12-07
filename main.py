@@ -717,7 +717,7 @@ if __name__ == "__main__":
 
     template_bot = JacobBot(
         research_reports_per_question=1,
-        predictions_per_research_report=2,
+        predictions_per_research_report=int(os.environ.get("PREVISOES") or 2),
         use_research_summary_to_forecast=False,
         publish_reports_to_metaculus=publish_to_metaculus,
         folder_to_save_reports_to=None,
@@ -761,9 +761,14 @@ if __name__ == "__main__":
     # summary printers below.
     client = MetaculusClient()
     if run_mode == "tournament":
-        seasonal_tournament_reports = asyncio.run(
-            template_bot.forecast_on_tournament(
-                client.CURRENT_AI_COMPETITION_ID, return_exceptions=True
+        # Robô nº 48: SO_MINIBENCH=1 pula a temporada principal (entrar no fim dela não dá prêmio).
+        seasonal_tournament_reports = (
+            []
+            if os.environ.get("SO_MINIBENCH") == "1"
+            else asyncio.run(
+                template_bot.forecast_on_tournament(
+                    client.CURRENT_AI_COMPETITION_ID, return_exceptions=True
+                )
             )
         )
         minibench_reports = asyncio.run(
