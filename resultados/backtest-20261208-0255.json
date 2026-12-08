@@ -1,0 +1,28 @@
+{
+ "data_corte": "2026-08-01",
+ "modelo": "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free",
+ "resultados": [
+  {
+   "robo": "modelo_oficial",
+   "perguntas": 0,
+   "tentadas": 0,
+   "respondidas": 0,
+   "falhas": 0,
+   "brier_medio": null,
+   "custo_total_usd": 0,
+   "custo_por_pergunta_usd": 0.0,
+   "linhas": []
+  },
+  {
+   "robo": "robo_48",
+   "perguntas": 0,
+   "tentadas": 0,
+   "respondidas": 0,
+   "falhas": 0,
+   "brier_medio": null,
+   "custo_total_usd": 0,
+   "custo_por_pergunta_usd": 0.0,
+   "linhas": []
+  }
+ ]
+}
